@@ -1,0 +1,163 @@
+HALLOWEENCHESS — RELEASE NOTES
+3 décembre 2026 — Unity 6.3 LTS, C#, URP
+https://github.com/LucasPokrywa/Chess-3D
+
+1. INSTRUCTIONS DE LA DEMO
+Ouvrir Assets/Scenes/MainMenu.unity dans Unity et lancer Play, ou lancer le build.
+Choisir JOUER, le décor (Classique ou Halloween), le camp et la difficulté.
+Clic gauche sur une pièce puis sur une case proposée : déplacement ou capture.
+Le joueur contrôle toutes les pièces de son camp ; l’IA contrôle l’autre camp.
+Le plateau pivote pour les Noirs. Menu ou Échap : retour au menu.
+Haut-parleur : couper/rétablir la musique ; survol : régler le volume.
+Victoire : mat adverse. Défaite : subir un mat. Nulle : pat, cinq occurrences
+ de la même position, 75 coups sans capture ni mouvement de pion, ou matériel
+insuffisant dans les cas reconnus. Roque et prise en passant pris en charge.
+Promotion automatique en dame.
+Difficultés : Facile P5/1 s, Moyen P6/2 s, Difficile P7/5 s, Expert P8/25 s ;
+personnalisé jusqu’à P10 et 100 s. P désigne des demi-coups.
+
+2. LIMITATIONS ET AMELIORATIONS
+- Promotion limitée à la dame : ajouter le choix des quatre pièces.
+- Jeu solo : envisager un mode deux joueurs et une sauvegarde.
+- Import FEN via Inspector : ne reconstitue pas l’historique et ne garantit
+  pas l’accessibilité légale de la position. Refus pendant une animation.
+- Temps de recherche variable ; le budget interne exclut une partie de la
+  préparation. Les niveaux ne constituent pas un Elo certifié.
+- Recherche limitée en profondeur et évaluation heuristique : erreurs
+  tactiques et stratégiques possibles ; effet horizon résiduel.
+- Vérifier les règles de nulle sur les cas limites et la conformité FIDE.
+- Aucun nouveau bug bloquant confirmé lors de cette revue documentaire ;
+  aucun build ni test Unity exécuté pour cette mise à jour.
+- Pistes : tests perft, calibration Elo par matchs, profilage des allocations,
+  comparaison A/D sur un corpus élargi, optimisation du tri et de la quiétude.
+
+3. ANALYSE TECHNIQUE
+
+3.1 Points critiques
+- Représentation complète de la position et génération des coups légaux,
+  notamment les coups laissant son propre roi en échec (à exclure).
+- Explosion combinatoire de l’arbre de jeu.
+- Evaluation des positions non terminales et effet horizon.
+- Calculs redondants et coût de génération des coups.
+- Respect d’un budget de réflexion sans bloquer l’interface.
+- Synchronisation de la logique, des animations et des entrées utilisateur.
+
+3.2 Outils mathématiques et algorithmiques
+
+Théorie des jeux et Negamax
+Les échecs sont un jeu déterministe à deux joueurs, à somme nulle et à
+information parfaite. Chaque nœud représente une position, chaque arc un coup.
+Negamax exploite la symétrie des scores :
+  N(s,d) = max_c [-N(s_c,d-1)]
+Aux feuilles, une évaluation du point de vue du camp au trait remplace la
+valeur exacte inconnue ; les positions terminales sont traitées séparément.
+Avec b coups moyens et d demi-coups, minimax explore O(b^d) nœuds.
+Pour b=35 et d=6, le modèle uniforme donne environ 1,84 milliard de feuilles
+(illustration théorique, pas une mesure du moteur).
+
+Alpha-bêta et tri des coups
+La recherche conserve une fenêtre [alpha,beta] et interrompt une branche
+lorsque alpha >= beta. A profondeur et évaluation identiques, l’élagage
+correct conserve la valeur minimax. Le pire cas reste O(b^d) ; le meilleur
+ordre approche O(b^(d/2)). Le tri des coups est donc déterminant.
+
+Principal Variation Search (PVS)
+Le premier coup est recherché en fenêtre complète, les suivants en fenêtre
+étroite. Une amélioration potentielle peut nécessiter une relance en fenêtre
+large. Le gain dépend de l’ordre des coups et n’est pas garanti.
+
+Approfondissement itératif
+Recherche P1, P2, etc. jusqu’au plafond ou au budget. Le dernier résultat
+complet est conservé ; sinon un coup légal de secours est retourné.
+
+Evaluation heuristique et incrémentale
+Le score est exprimé en centipions hors mat. Les critères matériels et
+positionnels, notamment les pions passés, permettent de comparer les feuilles.
+L’évaluation incrémentale évite de recalculer systématiquement tout l’état.
+
+Recherche de quiétude
+Prolongement sélectif des positions tactiques au-delà de la profondeur
+nominale, notamment captures et évasions d’échec. Réduit l’effet horizon,
+mais augmente le nombre de nœuds explorés.
+
+Table de transposition
+Mémorisation des positions analysées avec profondeur et nature du score
+(exact, borne inférieure ou supérieure). Une entrée compatible évite une
+recherche ou améliore le tri. Capacité bornée pour maîtriser la mémoire ;
+collisions et remplacements sont des points de vigilance. Le protocole de
+benchmark utilise 500 000 entrées.
+
+Bitboards et génération progressive
+Un entier de 64 bits représente un ensemble de cases. AND, OR, XOR et
+les décalages facilitent les opérations sur ces ensembles. Le moteur D
+combine tableau de cases et masques de bits, ainsi qu’une génération
+progressive des coups ; le moteur A sert de référence.
+
+FEN et concurrence
+FEN sérialise six champs de la position pour reproduire les tests.
+Le calcul de l’IA s’exécute en arrière-plan pour conserver une interface
+réactive ; l’application du résultat doit rester cohérente avec la partie.
+
+Références techniques recommandées (à vérifier et à compléter avec les
+sources réellement consultées par l’équipe durant le développement) :
+https://www.chessprogramming.org/Negamax
+https://www.chessprogramming.org/Alpha-Beta
+https://www.chessprogramming.org/Principal_Variation_Search
+https://www.chessprogramming.org/Iterative_Deepening
+https://www.chessprogramming.org/Quiescence_Search
+https://www.chessprogramming.org/Transposition_Table
+https://www.chessprogramming.org/Bitboards
+https://www.chessprogramming.org/Perft
+https://handbook.fide.com/chapter/E012023
+Référence FEN déjà citée dans le dépôt :
+https://www.oocities.org/marochess/pgn/pgn_spec/pgn_1616.htm
+
+3.3 Solutions existantes et choix d’implémentation
+Stockfish : moteur libre et gratuit GPL v3, interface UCI, recherche et
+évaluation intégrées. Alternative pertinente ou oracle de test, non retenue
+comme moteur intégré au jeu.
+https://github.com/official-stockfish/Stockfish
+Unity : SDK 3D retenu pour scènes, rendu, audio, interface et animations.
+Offre Personal gratuite sous conditions d’éligibilité.
+https://unity.com/products/unity-personal
+URP 17.3.0 : pipeline de rendu présent dans le manifeste Unity.
+Input System 1.19.0, uGUI 2.0.0, Test Framework 1.6.0 : packages présents
+sans achat séparé identifié ; leur présence ne prouve pas l’utilisation de
+toutes leurs fonctionnalités.
+https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.3/manual/index.html
+https://docs.unity3d.com/Packages/com.unity.inputsystem@1.19/manual/index.html
+https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/index.html
+https://docs.unity3d.com/Packages/com.unity.test-framework@1.6/manual/index.html
+
+Choix : développer les règles, la représentation et le moteur de recherche
+en C# plutôt que déléguer le problème à Stockfish. Ce choix permet d’étudier
+les algorithmes, de contrôler la difficulté et d’instrumenter les performances.
+En contrepartie, il demande davantage de validation et n’offre pas la force
+d’un moteur professionnel. Unity évite de réimplémenter le rendu 3D et les
+services génériques sans masquer le travail algorithmique.
+
+3.4 Validation et résultats
+Assets/Scripts/Regles : position logique, FEN et coups légaux.
+Assets/Scripts/IA : recherche A/D, évaluation et difficulté.
+Assets/Scripts/Pieces : contrôleur de partie et représentation animée.
+Assets/Editor et Benchmarks : vérifications et mesures.
+Le protocole BENCHMARK_IA.md prévoit quatre FEN (ouverture, milieu, tactique,
+finale), un échauffement et trois mesures par position, P4 fixe ou budget
+500/1000 ms. Mesures : temps, profondeur, nœuds/s, score, table et allocations.
+Référence documentée en milieu de jeu : PVS 28 581 visites (2 827 principales,
+25 754 de quiétude), 9 relances, e2a6, score -16 ; alpha-bêta précédent 27 630
+visites avec la même évaluation. PVS n’est donc pas toujours moins coûteuse.
+Ces chiffres sont issus du protocole existant, non remesurés.
+Sources internes consultées : README.md, BENCHMARK_IA.md, FEN.md,
+Packages/manifest.json, Assets/Scripts/IA/Minimax.cs.
+
+4. ORIGINE DES ASSETS — A COMPLETER AVANT REMISE
+Les sources d’acquisition et tarifs ne sont pas établis par les fichiers
+consultés. La licence AGPL du code ne couvre pas automatiquement les assets.
+Groupe | Emplacement | URL d’origine | Gratuit/payant
+Modèles des pièces et décors | Assets/Model | Gratuit
+Textures et matériaux | Assets/Materials | Gratuit
+Images, sprites, polices, animations éventuels | Gratuit
+Musique : Chopin, Nocturne op. 9 n°2 | Assets/Sounds | Gratuit
+La composition de Chopin est dans le domaine public ; l’enregistrement
+utilisé peut être protégé indépendamment.
