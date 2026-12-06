@@ -97,45 +97,21 @@ Le projet a été développé à quatre, avec une répartition du travail entre 
 
 ### Valentin Hodonou — Pièces d'échecs, règles du jeu et menu de démarrage
 
-**Modélisation des pièces**
-
 - Modélisation sous **Blender** des pièces 3D destinées aux deux environnements.
 - Création des pièces du mode **Classique**, dans un style traditionnel.
 - Création des pièces du mode **Halloween**, avec une direction artistique adaptée à la crypte.
-- Travail sur la forme, les proportions et l'identité visuelle des modèles destinés à être intégrés à Unity.
-
-**Intégration des pièces dans le jeu**
-
 - **Placement des pièces sur l'échiquier** généré par **meshes procéduraux** : les modèles 3D importés sont instanciés sur la même grille que les cases du plateau, puis automatiquement mis à l'échelle, centrés sur leur case et posés sur la surface des cases (`ChessPieceSpawner`).
 - Choix automatique du jeu de pièces selon la scène : pièces classiques sur le plateau `ChessGame_Classique`, pièces Halloween sur le plateau `ChessGame_Halloween`.
-- Ajout d'un **thème de pièces** (Classique / Halloween) réglable dans l'inspecteur : changer de thème réassigne automatiquement les douze modèles.
-
-**Règles du jeu**
-
 - Création des **règles du jeu** : déplacements acceptables et autorisés pour chaque pièce, logique de **tour par tour** et **conditions de victoire**.
-
-**Menu de démarrage**
-
 - Création du **menu de démarrage** stylisé (`MainMenu`), qui permet de choisir le mode de jeu (Classique ou Halloween) et de lancer la partie.
 - Interface entièrement **générée par le code C#**, sur le même principe que les générateurs procéduraux du plateau : formes arrondies et dégradés créés sous forme de textures à l'exécution.
-- **Fond animé** : damier qui défile lentement, particules scintillantes qui s'élèvent, halo lumineux et titre qui pulse doucement.
-- **Ambiance adaptée au mode sélectionné** : les couleurs du menu basculent progressivement entre le doré du mode Classique et l'orange et violet du mode Halloween.
+- **Fond animé** et **Ambiance adaptée au mode sélectionné**
 - Cartes de sélection du mode, illustrées par un petit damier aux couleurs de chaque thème.
-- **Transitions** : fondus au noir au démarrage et au lancement de la partie, transitions animées entre les écrans.
-- **Effets sur les boutons** (`MenuBouton`) : agrandissement et bordure lumineuse au survol, pulsation de l'option sélectionnée.
 - Navigation à la **souris**, au **clavier** et à la **manette** (Échap ou bouton B pour revenir en arrière).
-- Message d'erreur affiché dans le menu si une scène de jeu est absente du build.
-
-**Liaison entre le menu et les parties**
-
 - Création de la classe `GameSettings`, qui associe chaque mode à sa scène et gère le retour au menu.
 - **Sauvegarde du mode choisi** (PlayerPrefs) pour le retrouver au lancement suivant.
 - Première version du menu intégrant un emplacement réservé au **choix de la difficulté de l'IA** (verrouillé en attendant que l'IA joue), depuis remplacé par l'implémentation de Lucas.
 - Ajout de la touche **Échap** et du bouton **Menu** en partie : dans la première version, ils ramenaient directement au menu principal ; Lucas les a ensuite transformés pour ouvrir un menu pause.
-
-**Outil éditeur**
-
-- Script `MenuBuildSettings`, qui vérifie au démarrage d'Unity que le menu et les deux scènes de jeu sont présents dans les Build Settings, le menu en premier. La vérification est aussi accessible depuis le menu Unity **Chess 3D → Vérifier les scènes du build**.
 
 ### Micael — Alien et interactions avec la partie
 
