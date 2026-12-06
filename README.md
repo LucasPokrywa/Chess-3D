@@ -113,10 +113,6 @@ Le projet a été développé à quatre, avec une répartition du travail entre 
 - Première version du menu intégrant un emplacement réservé au **choix de la difficulté de l'IA** (verrouillé en attendant que l'IA joue), depuis remplacé par l'implémentation de Lucas.
 - Ajout de la touche **Échap** et du bouton **Menu** en partie : dans la première version, ils ramenaient directement au menu principal ; Lucas les a ensuite transformés pour ouvrir un menu pause.
 
-**Outil éditeur**
-
-- Script `MenuBuildSettings`, qui vérifie au démarrage d'Unity que le menu et les deux scènes de jeu sont présents dans les Build Settings, le menu en premier. La vérification est aussi accessible depuis le menu Unity **Chess 3D → Vérifier les scènes du build**.
-
 ### Micael Febras Fragoso Carmona — Alien et interactions avec la partie
 
 - Implémentation de l'**alien** dans le mode Halloween, en tant que représentation du bot adverse.
