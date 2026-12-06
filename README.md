@@ -4,7 +4,7 @@
 
 Le joueur affronte une **intelligence artificielle** dans l'un des deux environnements proposés : un salon d'échecs **Classique** ou une crypte **Halloween**. Le jeu associe les règles traditionnelles des échecs à des décors 3D, des animations et des effets visuels propres à chaque ambiance.
 
-Le projet a été réalisé en équipe par **Kadir Ersoy, Lucas Pokrywa, Valentin Hodonou et Micael**.
+Le projet a été réalisé en équipe par **Kadir Ersoy, Lucas Pokrywa, Valentin Hodonou et Micael Febras Fragoso Carmona**.
 
 ## 🎮 Les trois scènes du jeu
 
@@ -137,7 +137,7 @@ Le projet a été développé à quatre, avec une répartition du travail entre 
 
 - Script `MenuBuildSettings`, qui vérifie au démarrage d'Unity que le menu et les deux scènes de jeu sont présents dans les Build Settings, le menu en premier. La vérification est aussi accessible depuis le menu Unity **Chess 3D → Vérifier les scènes du build**.
 
-### Micael — Alien et interactions avec la partie
+### Micael Febras Fragoso Carmona — Alien et interactions avec la partie
 
 - Implémentation de l'**alien** dans le mode Halloween, en tant que représentation du bot adverse.
 - Mise en place de son **apparition au début de la partie**.
